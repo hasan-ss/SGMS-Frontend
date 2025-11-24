@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>SmartGrocery Management System (Frontend Only)</title>
+<style>
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: #f2f4f7;
+        color: #333;
+    }
+    header {
+        padding: 20px;
+        background: #1a73e8;
+        color: white;
+        text-align: center;
+    }
+    main {
+        max-width: 1100px;
+        margin: auto;
+        padding: 20px;
+    }
+    section {
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+    h2 {
+        margin-top: 0;
+        color: #1a73e8;
+    }
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 10px;
+    }
+    th, td {
+        padding: 10px;
+        border-bottom: 1px solid #ddd;
+        text-align: left;
+    }
+    button {
+        background: #1a73e8;
+        color: white;
+        border: none;
+        padding: 10px 15px;
+        border-radius: 5px;
+        cursor: pointer;
+        margin-top: 10px;
+    }
+    button:hover {
+        background: #0b57d0;
+    }
+    input {
+        padding: 10px;
+        border-radius: 5px;
+        border: 1px solid #bbb;
+        margin-right: 10px;
+    }
+    ul {
+        line-height: 1.7;
+    }
+</style>
+</head>
+<body>
+
+<header>
+    <h1>SmartGrocery Management & Monitoring System (SGMS)</h1>
+    <p>Frontend Simulation Only — No Backend Required</p>
+</header>
+
+<main>
+
+    <!-- INVENTORY SECTION -->
+    <section>
+        <h2>Inventory Dashboard</h2>
+        <table id="inventoryTable">
+            <thead>
+                <tr>
+                    <th>SKU</th>
+                    <th>Name</th>
+                    <th>Quantity</th>
+                    <th>Threshold</th>
+                    <th>Location</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </section>
+
+    <!-- ALERTS SECTION -->
+    <section>
+        <h2>Shelf Alerts</h2>
+        <ul id="alertList"></ul>
+    </section>
+
+    <!-- CHECKOUT SYSTEM -->
+    <section>
+        <h2>Barcode Checkout</h2>
+        <input id="skuInput" placeholder="Enter SKU">
+        <input id="qtyInput" type="number" placeholder="Qty" min="1" value="1">
+        <button onclick="checkout()">Checkout Item</button>
+        <p id="checkoutMsg"></p>
+    </section>
+
+    <!-- RESTOCK -->
+    <section>
+        <h2>Restock Product</h2>
+        <input id="restockSku" placeholder="Enter SKU">
+        <input id="restockQty" type="number" placeholder="Qty" min="1" value="5">
+        <button onclick="restock()">Restock</button>
+        <p id="restockMsg"></p>
+    </section>
+
+    <!-- IMAGE ANALYSIS (SIMULATED) -->
+    <section>
+        <h2>Simulate Shelf Image Analysis</h2>
+        <input type="file" id="imageFile">
+        <button onclick="simulateImage()">Analyze Shelf Image</button>
+        <p id="imageResult"></p>
+    </section>
+
+</main>
+
+<script>
+// ----------------------------------------------------
+// DUMMY INVENTORY DATA (Works fully in the browser)
+// ----------------------------------------------------
+let products = [
+    { sku:"000111", name:"White Bread", quantity:20, threshold:5, location:"Aisle 1" },
+    { sku:"000112", name:"Milk 1L", quantity:8, threshold:5, location:"Fridge Section" },
+    { sku:"000113", name:"Canned Beans", quantity:12, threshold:4, location:"Aisle 3" },
+    { sku:"000114", name:"Rice 1kg", quantity:5, threshold:5, location:"Aisle 3" }
+];
+
+let alerts = [];
+
+// ----------------------------------------------------
+// DISPLAY INVENTORY
+// ----------------------------------------------------
+function loadInventory() {
+    const tbody = document.querySelector("#inventoryTable tbody");
+    tbody.innerHTML = "";
+    products.forEach(p => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+            <td>${p.sku}</td>
+            <td>${p.name}</td>
+            <td>${p.quantity}</td>
+            <td>${p.threshold}</td>
+            <td>${p.location}</td>
+        `;
+        tbody.appendChild(tr);
+    });
+}
+
+// ----------------------------------------------------
+// DISPLAY ALERTS
+// ----------------------------------------------------
+function loadAlerts() {
+    const list = document.getElementById("alertList");
+    list.innerHTML = "";
+    alerts.forEach(a => {
+        const li = document.createElement("li");
+        li.textContent = `[${a.time}] ${a.text}`;
+        list.appendChild(li);
+    });
+}
+
+// ----------------------------------------------------
+// CHECKOUT (SIMULATED BARCODE SYSTEM)
+// ----------------------------------------------------
+function checkout() {
+    const sku = document.getElementById("skuInput").value.trim();
+    const qty = parseInt(document.getElementById("qtyInput").value);
+
+    const product = products.find(p => p.sku === sku);
+    if (!product) {
+        document.getElementById("checkoutMsg").textContent = "❌ SKU not found.";
+        return;
+    }
+
+    product.quantity = Math.max(0, product.quantity - qty);
+
+    // alert if below threshold
+    if (product.quantity <= product.threshold) {
+        alerts.unshift({
+            time: new Date().toLocaleString(),
+            text: `Low Stock Alert: ${product.name} (SKU ${product.sku})`
+        });
+    }
+
+    document.getElementById("checkoutMsg").textContent =
+        `Checkout complete. New quantity: ${product.quantity}`;
+
+    loadInventory();
+    loadAlerts();
+}
+
+// ----------------------------------------------------
+// RESTOCK (SIMULATION)
+// ----------------------------------------------------
+function restock() {
+    const sku = document.getElementById("restockSku").value.trim();
+    const qty = parseInt(document.getElementById("restockQty").value);
+
+    const product = products.find(p => p.sku === sku);
+    if (!product) {
+        document.getElementById("restockMsg").textContent = "❌ SKU not found.";
+        return;
+    }
+
+    product.quantity += qty;
+
+    alerts.unshift({
+        time: new Date().toLocaleString(),
+        text: `Restocked ${qty} units of ${product.name}`
+    });
+
+    document.getElementById("restockMsg").textContent =
+        `Restocked successfully. New quantity: ${product.quantity}`;
+
+    loadInventory();
+    loadAlerts();
+}
+
+// ----------------------------------------------------
+// SIMULATED IMAGE ANALYSIS
+// ----------------------------------------------------
+function simulateImage() {
+    const img = document.getElementById("imageFile").files[0];
+
+    if (!img) {
+        document.getElementById("imageResult").textContent = "❌ No image selected.";
+        return;
+    }
+
+    // randomly simulate low-stock detection
+    const detectedLowStock = Math.random() > 0.5;
+
+    if (detectedLowStock) {
+        alerts.unshift({
+            time: new Date().toLocaleString(),
+            text: "AI detected LOW STOCK from uploaded shelf image."
+        });
+        document.getElementById("imageResult").textContent = "⚠ Low Stock Detected!";
+    } else {
+        document.getElementById("imageResult").textContent = "✔ Shelf looks fully stocked.";
+    }
+
+    loadAlerts();
+}
+
+// ----------------------------------------------------
+loadInventory();
+loadAlerts();
+// ----------------------------------------------------
+</script>
+
+</body>
+</html>
